@@ -2,7 +2,7 @@
 
 ## What lives where
 
-- Never expose secret keys (`STRIPE_SK`) in frontend code — only the publishable key (`STRIPE_PK`) ships to the browser.
+- Never expose the secret key (`REVOLUT_PAY_SECRET_KEY`) in frontend code — only the public key (`REVOLUT_PAY_PUBLIC_KEY`) and API version (`REVOLUT_PAY_API_VERSION`) ship to the browser.
 - All secret keys belong to the backends; CORS is configured on each API and rate limiting is enabled there (see each backend's wiki).
 
 ## Nginx hardening (Docker image)
@@ -27,11 +27,11 @@ The container runs nginx as the **unprivileged `nginx` user** (listener moved to
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), interest-cohort=()` |
-| `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` — needed so Stripe Embedded Checkout 3-D Secure popups keep `window.opener`, while isolating from cross-origin openers |
+| `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` — needed so Revolut Pay widget 3-D Secure popups keep `window.opener`, while isolating from cross-origin openers |
 | `Cross-Origin-Resource-Policy` | `same-origin` |
 | `X-Permitted-Cross-Domain-Policies` | `none` |
 | `Content-Security-Policy` | Mirrors the `index.html` meta CSP directive-for-directive via `__PLACEHOLDER__` tokens substituted at container start — keeps header and meta tag describing the same origins |
 
-The CSP allows Stripe origins (`*.stripe.com` scripts/frames/connect), Google Fonts, `*.r2.dev` fonts/connections, Cloudflare insights, Sentry (`*.sentry.io` connect) and the API origins rendered from the `*_SERVER_DC_*` / `*_SERVER_K8S_*` endpoint pairs, plus the `*.onrender.com` fallback endpoints; `object-src 'none'; base-uri 'self'`.
+The CSP allows Revolut Pay origins (`*.revolut.com` scripts/frames/connect), Google Fonts, `*.r2.dev` fonts/connections, Cloudflare insights, Sentry (`*.sentry.io` connect) and the API origins rendered from the `*_SERVER_DC_*` / `*_SERVER_K8S_*` endpoint pairs, plus the `*.onrender.com` fallback endpoints; `object-src 'none'; base-uri 'self'`.
 
 Keep `nginx-security-headers.conf` and the `index.html` meta CSP in sync — same placeholders, same origins.

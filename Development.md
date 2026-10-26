@@ -37,7 +37,8 @@ FRONTEND_SERVER_PORT=5173
 
 FRONTEND_SENTRY_DSN=<sentry-dsn>
 
-STRIPE_PK=<stripe-pk>
+REVOLUT_PAY_PUBLIC_KEY=<revolut-pay-public-key>
+REVOLUT_PAY_API_VERSION=2026-08-17
 
 R2_BASE_URL=https://pub-xxx.r2.dev
 
@@ -72,7 +73,7 @@ The frontend calls the backends through `ASTROLOGY_API_URL`, `PAYMENT_API_URL` a
 - In the Docker Compose context, `docker-compose.yml` maps each of them to its `*_API_DC_URL` counterpart, so the three values always follow the Compose endpoints.
 - For external hosting — e.g. frontend on Cloudflare with APIs elsewhere — set the three `*_API_URL` variables directly to the public API addresses.
 
-`STRIPE_PK` is the only Stripe key that belongs to the frontend; secret keys stay on the backends (see [Security](Security)).
+`REVOLUT_PAY_PUBLIC_KEY` and `REVOLUT_PAY_API_VERSION` are the only Revolut Pay keys that belong to the frontend; the secret key (`REVOLUT_PAY_SECRET_KEY`) stays on the PaymentAPI backend (see [Security](Security)).
 
 ## Tests
 

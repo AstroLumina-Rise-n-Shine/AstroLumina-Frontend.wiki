@@ -6,7 +6,7 @@
 |---|---|
 | React SPA (dev port 5173, container port 8080) | `AstroLumina-Frontend` |
 | Astrology API (Express, container port 3031) | `AstroLumina-AstrologyAPI` |
-| Payment API — Stripe (container port 3032) | `AstroLumina-PaymentAPI` |
+| Payment API — Revolut Pay (container port 3032) | `AstroLumina-PaymentAPI` |
 | Booking API — Cal.com (container port 3033) | `AstroLumina-BookingAPI` |
 
 ## Tech stack
@@ -17,7 +17,7 @@
 | Styling | Tailwind CSS + Custom CSS (cosmic/glassmorphism) |
 | Routing | React Router |
 | HTTP | Axios |
-| Payments | Stripe (Embedded Checkout) |
+| Payments | Revolut Pay (Merchant API + Widget) |
 | Booking | Cal.com (`@calcom/embed-react`) |
 | PDF | jsPDF + jspdf-autotable |
 | Date | flatpickr |
@@ -32,7 +32,7 @@
 flowchart TD
     U["Browser"] -->|"SPA served by Nginx (container :8080) / Cloudflare Pages"| SPA["React SPA"]
     SPA -->|"ASTROLOGY_API_URL"| AA["AstrologyAPI :3031"]
-    SPA -->|"PAYMENT_API_URL"| PA["PaymentAPI :3032<br/>(Stripe Embedded Checkout)"]
+    SPA -->|"PAYMENT_API_URL"| PA["PaymentAPI :3032<br/>(Revolut Pay Merchant API)"]
     SPA -->|"BOOKING_API_URL"| BA["BookingAPI :3033<br/>(Cal.com, availability)"]
     SPA -->|"R2_BASE_URL"| R2["Cloudflare R2 (PDFs)"]
 ```
@@ -55,12 +55,12 @@ All non-root routes are lazy-loaded inside a Suspense fallback (`RouteFallback`)
 
 ## Configuration rendering
 
-Runtime configuration is baked at container start: `docker-entrypoint.sh` substitutes `__PLACEHOLDER__` tokens in three files — `env.js` (exposes `window.ENV`), `index.html`, and the CSP include (`nginx-security-headers.conf`, served from writable `/var/cache/nginx`). Tokens include `__NODE_ENV__`, `__FRONTEND_SERVER_PORT__`, `__FRONTEND_SENTRY_DSN__`, `__STRIPE_PK__`, `__R2_BASE_URL__`, the `*_API_URL` values, and the `*_SERVER_DC_PORT` / `_DC_DNS` / `_K8S_PORT` / `_K8S_DNS` pairs. `src/config/index.ts` validates the resulting environment with Zod and the app fails at startup if a required variable is missing. In the Compose context, `docker-compose.yml` maps the `*_API_URL` values to their `*_API_DC_URL` counterparts (see [Development](Development)).
+Runtime configuration is baked at container start: `docker-entrypoint.sh` substitutes `__PLACEHOLDER__` tokens in three files — `env.js` (exposes `window.ENV`), `index.html`, and the CSP include (`nginx-security-headers.conf`, served from writable `/var/cache/nginx`). Tokens include `__NODE_ENV__`, `__FRONTEND_SERVER_PORT__`, `__FRONTEND_SENTRY_DSN__`, `__REVOLUT_PAY_PUBLIC_KEY__`, `__R2_BASE_URL__`, the `*_API_URL` values, and the `*_SERVER_DC_PORT` / `_DC_DNS` / `_K8S_PORT` / `_K8S_DNS` pairs. `src/config/index.ts` validates the resulting environment with Zod and the app fails at startup if a required variable is missing. In the Compose context, `docker-compose.yml` maps the `*_API_URL` values to their `*_API_DC_URL` counterparts (see [Development](Development)).
 
 ## API structure (consumed)
 
 - **AstrologyAPI** — `POST /api/v2/:lang/birth-data`, `POST /api/v2/:lang/astral-data(/:type)`, `POST /api/v2/:lang/astral-chart`, `GET /health`
-- **PaymentAPI** — `POST /create-checkout-session/:product`, `GET /session-status?session_id=`, `GET /products`, `GET /health`
+- **PaymentAPI** — `POST /create-order`, `GET /health`
 - **BookingAPI** — `GET /api/event-types`, `GET /api/bookings`, `POST /api/bookings`, `GET /api/availability/slots`, `GET /health`
 
 ## Design system
